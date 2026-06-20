@@ -1,56 +1,146 @@
-# Welcome to your Expo app 👋
+# PlayerNation Match Report App 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is a React Native mobile application built with Expo (v56) to display detailed statistics, timelines, standout player cards, and automatically generated coaching match reports for the **FIFA World Cup 2018** matches.
 
-## Get started
+---
 
-1. Install dependencies
+## Key Features
 
-   ```bash
-   npm install
-   ```
+1.  **Match Selection Dashboard**: Scroll and search through all 64 matches of the 2018 World Cup. Features responsive searching and dynamic tournament stage badges.
+2.  **Match Stats & Timeline**:
+    *   Side-by-side team statistics comparison with visual progress bars.
+    *   An interactive chronological match events timeline (goals, own goals, yellow cards, red cards).
+    *   Top-performing player highlight cards calculated via a custom performance rating algorithm.
+3.  **Resilient LLM Integration & Cascading Fallback**:
+    *   Configure up to **4 Gemini API Keys** in-app.
+    *   When generating reports, the app executes a sequential check from Key 1 to Key 4 if rate-limiting or errors occur.
+    *   **On-Device Heuristic SLM Fallback**: If all keys fail (or are absent), the app automatically triggers a local JavaScript-based heuristic engine to generate the tactical coaching report instantly.
+4.  **Instant Load Time**: Raw match JSONs (~500KB each) are preprocessed into a single 230KB optimized static database, yielding a 99% data weight reduction and immediate load time.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## Architecture & Preprocessing
 
-In the output, you'll find options to open the app in a
+For details on the pipeline engineering, prompt design, and system trade-offs, please read the [technical_writeup.md](technical_writeup.md) in the project root.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Getting Started
 
-## Get a fresh project
+### Prerequisites
 
-When you're ready, run:
+*   Make sure you have Node.js installed (LTS version recommended).
+*   Install Expo tools if you plan to build locally.
 
-```bash
-npm run reset-project
-```
+### Installation
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+1.  Clone this repository.
+2.  Install dependencies:
 
-### Other setup steps
+    ```bash
+    npm install
+    ```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Running the App
 
-## Learn more
+*   **To run locally (Developer Server):**
 
-To learn more about developing your project with Expo, look at the following resources:
+    ```bash
+    npm run start
+    ```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+*   **To run on Web:**
 
-## Join the community
+    Press `w` in the terminal after running `npm run start`, or run:
 
-Join our community of developers creating universal apps.
+    ```bash
+    npm run web
+    ```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+*   **To run on Android Emulator / Connected Device:**
+
+    Press `a` in the terminal after running `npm run start`, or run:
+
+    ```bash
+    npm run android
+    ```
+
+---
+
+## Configuring the Gemini API Keys
+
+1.  Launch the app (on emulator, device, or web browser).
+2.  On the main dashboard (Home Screen), tap the **Settings icon** (gear) in the top-right header.
+3.  Enter up to 4 Gemini API Keys in the fields provided.
+    *   *Key 1* will be used as the primary key.
+    *   *Keys 2–4* will serve as cascading fallback keys.
+    *   If no keys are entered, the app defaults to the offline **Local SLM Fallback** report generator.
+4.  Tap **Save Keys**. You will see a success confirmation.
+5.  Open any match, navigate to the **AI Coach Report** tab, and tap **Generate Report**.
+
+---
+
+## Shipping / Building the APK
+
+To bundle and ship this app as an installable APK for Android devices:
+
+### Method 1: Using EAS Build (Recommended for Expo 56)
+
+1.  Install the EAS CLI globally:
+
+    ```bash
+    npm install -g eas-cli
+    ```
+
+2.  Log in to your Expo account:
+
+    ```bash
+    eas login
+    ```
+
+3.  Configure the build profile:
+
+    ```bash
+    eas build:configure
+    ```
+
+4.  Configure `eas.json` to generate an APK (by default, EAS builds `.aab` for Google Play). Ensure your `eas.json` contains a profile configured for APK production, for example:
+
+    ```json
+    {
+      "build": {
+        "preview": {
+          "android": {
+            "buildType": "apk"
+          }
+        }
+      }
+    }
+    ```
+
+5.  Run the build command:
+
+    ```bash
+    eas build -p android --profile preview
+    ```
+
+    EAS will build the project in the cloud and provide a URL to download the installable `.apk` file directly to your test device.
+
+### Method 2: Local Android Build (Prebuild)
+
+To compile the Android bundle locally using your Android Studio SDK:
+
+1.  Generate the native Android folder:
+
+    ```bash
+    npx expo prebuild
+    ```
+
+2.  Run the local Gradle build to compile the APK:
+
+    ```bash
+    cd android
+    ./gradlew assembleRelease
+    ```
+
+    The compiled installable APK will be generated at `android/app/build/outputs/apk/release/app-release.apk`.
