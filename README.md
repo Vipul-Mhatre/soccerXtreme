@@ -32,6 +32,12 @@ For details on the pipeline engineering, prompt design, and system trade-offs, p
 *   Make sure you have Node.js installed (LTS version recommended).
 *   Install Expo tools if you plan to build locally.
 
+Install the Compatible Expo Go Client APK
+
+Go to expo.dev/go on your mobile browser or computer.
+Scroll down and download the specific Expo Go APK corresponding to SDK 56.
+Sideload and install this APK on your device, then scan the terminal QR code to run the app.
+
 ### Installation
 
 1.  Clone this repository.
